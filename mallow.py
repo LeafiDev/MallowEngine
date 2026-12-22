@@ -1,3 +1,4 @@
+
 import time as _time
 import sdl3
 
@@ -114,6 +115,13 @@ def _update_time():
 
 _running = False
 
+mouse_x = 0.0
+mouse_y = 0.0
+
+mouse_left = False
+mouse_middle = False
+mouse_right = False
+
 
 def close():
     global _running
@@ -218,8 +226,11 @@ def _stop():
     if _font:
         sdl3.TTF_CloseFont(_font)
 
-    sdl3.SDL_DestroyRenderer(_renderer)
-    sdl3.SDL_DestroyWindow(_window)
+    if _renderer:
+        sdl3.SDL_DestroyRenderer(_renderer)
+
+    if _window:
+        sdl3.SDL_DestroyWindow(_window)
 
     sdl3.TTF_Quit()
     sdl3.SDL_Quit()
@@ -240,18 +251,21 @@ def run(project):
 
     _start(project.get("window", {}))
 
-    if init := project.get("init"):
-        init()
+    try:
+        if init := project.get("init"):
+            init()
 
-    steps = project.get("draw", [])
+        steps = project.get("draw", [])
 
-    while _running:
-        _update_time()
-        _events()
+        while _running:
+            _update_time()
+            _events()
 
-        for step in steps:
-            step()
+            for step in steps:
+                step()
 
-        sdl3.SDL_RenderPresent(_renderer)
+            sdl3.SDL_RenderPresent(_renderer)
 
-    _stop()
+    finally:
+        _running = False
+        _stop()
